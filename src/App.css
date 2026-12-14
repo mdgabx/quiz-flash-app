@@ -7,3 +7,23 @@
   text-align: center;
 }
 
+
+body {
+    color: #f8fafc;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 1rem 0 3rem;
+    background-image: linear-gradient(135deg, #064e3b, #0f766e, #020617);
+    background-attachment: fixed;
+    font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+        "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    line-height: 1.5;
+}
+
+#flashcard.flipped #current-card {
+    transform: rotateY(180deg);
+}
+
