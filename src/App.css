@@ -1,13 +1,5 @@
 @import "tailwindcss";
 
-#root {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
-}
-
-
 body {
     color: #f8fafc;
     text-align: center;
@@ -21,7 +13,7 @@ body {
     font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
         "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     line-height: 1.5;
-}
+} */
 
 #flashcard.flipped #current-card {
     transform: rotateY(180deg);
