@@ -6,9 +6,17 @@ interface FlashCard {
 }
 
 const STORAGE_KEY = "flashcard_storage";
-const SELECTED_KEY = "current_index";
 
 const FlashCardQuizApp = () => {
+    const [currentCards, setCurrentCards] = useState<FlashCard[]>(() => {
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            return saved ? JSON.parse(saved) : [];
+        } catch (err) {
+            return [];
+        }
+    });
+
     const [front, setFront] = useState<string>("");
     const [back, setBack] = useState<string>("");
     const [error, setError] = useState<string>("");
@@ -19,26 +27,14 @@ const FlashCardQuizApp = () => {
         return saved !== null ? Number(saved) : null;
     });
 
-    const [currentCards, setCurrentCards] = useState<FlashCard[]>(() => {
-        try {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            return saved ? JSON.parse(saved) : [];
-        } catch (err) {
-            return [];
-        }
-    });
-
     useEffect(() => {
-        try {
-            if (selectedIndex === null) localStorage.removeItem(SELECTED_KEY);
-            else localStorage.setItem(SELECTED_KEY, String(selectedIndex));
-        } catch { /* ignore */ }
+        if (selectedIndex === null) localStorage.removeItem(STORAGE_KEY + "_selected");
+        else localStorage.setItem(STORAGE_KEY + "_selected", String(selectedIndex));
     }, [selectedIndex]);
 
+
     useEffect(() => {
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(currentCards));
-        } catch { /* ignore */ }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(currentCards));
     }, [currentCards]);
 
     const handleCreateCard = (e: React.SubmitEvent<HTMLFormElement>) => {
