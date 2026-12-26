@@ -1,164 +1,164 @@
-import React, { useEffect, useState } from "react";
+const { useState } = React;
 
-interface FlashCard {
-    questionText: string;
-    questionAnswer: string;
+interface SubmitIsPetName {
+  onSubmit: (isPetName: boolean) => void;
+  name: string;
+  onChangeName: (name: string) => void;
 }
 
-const STORAGE_KEY = "flashcard_storage";
+enum Action {
+  EAT = "EAT",
+  PLAY = "PLAY",
+  SLEEP = "SLEEP"
+}
 
-const FlashCardQuizApp = () => {
-    const [currentCards, setCurrentCards] = useState<FlashCard[]>(() => {
-        try {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            return saved ? JSON.parse(saved) : [];
-        } catch (err) {
-            return [];
+interface Pet {
+  hunger: number;
+  energy: number;
+  happiness: number;
+}
+
+// helper functions
+const applyAction = (prev: Pet, action: Action): Pet => {
+  switch(action) {
+    case Action.EAT: 
+      return { 
+        ...prev, 
+        hunger: prev.hunger - 10,
+        energy: prev.energy + 10
         }
+    default:
+      return prev
+  }
+}
+
+// 1st view
+export const SubmitPetname = ({ onSubmit, name, onChangeName }: SubmitIsPetName) => {
+
+  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    onSubmit(true);
+  }
+
+  return (
+    <section className="base-container info-panel">
+      <form className="start-questions" onSubmit={handleFormSubmit}>
+        <label htmlFor="pet-name">What is your pet's name?</label>
+        <input type="text" id="pet-name" name="pet-name"
+          value={name}
+          onChange={(e) => onChangeName(e.target.value)}
+          required />
+        <button type="submit" id="set-name-btn">Start Game</button>
+      </form>
+    </section>
+  )
+}
+
+
+// 2nd view
+export const PetStats = ({ petName }: {petName: string}) => {
+    const [petStat, setPetStat] = useState({
+        hunger: 0,
+        happiness: 100,
+        energy: 100
     });
 
-    const [front, setFront] = useState<string>("");
-    const [back, setBack] = useState<string>("");
-    const [error, setError] = useState<string>("");
-    const [isFlipped, setIsFlipped] = useState(false);
-
-    const [selectedIndex, setSelectedIndex] = useState<number | null>(() => {
-        const saved = localStorage.getItem(STORAGE_KEY + "_selected");
-        return saved !== null ? Number(saved) : null;
-    });
-
-    useEffect(() => {
-        if (selectedIndex === null) localStorage.removeItem(STORAGE_KEY + "_selected");
-        else localStorage.setItem(STORAGE_KEY + "_selected", String(selectedIndex));
-    }, [selectedIndex]);
-
-
-    useEffect(() => {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(currentCards));
-    }, [currentCards]);
-
-    const handleCreateCard = (e: React.SubmitEvent<HTMLFormElement>) => {
-        e.preventDefault();
-
-        if (!front.trim()) {
-            setError("⚠ Front text cannot be empty.");
-            return
-        }
-
-        if (!back.trim()) {
-            setError("⚠ Back text cannot be empty.");
-            return
-        }
-
-        setCurrentCards((prev) => [
-            ...prev,
-            {
-                questionText: front.trim(),
-                questionAnswer: back.trim()
-            }
-        ])
-
-
-        setSelectedIndex(currentCards.length);
-        resetForm();
-    }
-
-    const resetForm = () => {
-        // reset form
-        setFront("");
-        setError("");
-        setBack("");
-    }
-
-    const selectedCard = (index: number) => {
-        setSelectedIndex(index);
-        setIsFlipped(false);
-    }
-
-    const handleDelete = () => {
-        if (selectedIndex === null) return;
-
-        const remaining = currentCards.filter((_, index) => index !== selectedIndex);
-        setCurrentCards(remaining);
-        setSelectedIndex(
-            remaining.length === 0 ? null : Math.min(selectedIndex, remaining.length - 1)
-        );
-        setIsFlipped(false);
+    const handleAction = (action: Action) => {
+      setPetStat((prev) => applyAction(prev, action))
     }
 
     return (
-        <div className="max-w-xl w-full flex items-stretch flex-col">
-            <div className="w-full mx-auto my-4 px-6 py-4 rounded-xl border border-none bg-gray-800 shadow-lg">
-                <h1 className="text-4xl py-2 my-4">Flash Card Quiz App</h1>
-                <div id="flashcard" className="h-50 my-8 perspective-[1000px] cursor-pointer">
-                    <div className={`relative h-full w-full transform-3d transition-transform duration-700 ease-in-out ${isFlipped ? "rotate-y-180" : "rotate-y-0"
-                        }`} onClick={() => setIsFlipped(!isFlipped)}>
-                        <div className="front-card absolute inset-0 flex items-center justify-center px-2 py-4 overflow-y-auto text-lg text-center rounded-xl border border-none shadow-xl backface-hidden rotate-y-0 bg-black">
-                            {
-                                currentCards.length > 0 && selectedIndex !== null ? currentCards[selectedIndex].questionText : ""
-                            }
+        <div>
+            <section className="base-container game-container">
+                <div className="pet-screen">
+                    <div className="pet-sprite"></div>
+                    <div className="pet-name">{petName}</div>
+                </div>
+                <div className="pet-buttons">
+                    <button id="eat-action" className="pet-button pet-buttons-left" onClick={() => handleAction(Action.EAT)}>
+                        EAT
+                    </button>
+                    <button id="play-action" className="pet-button pet-buttons-center">
+                        PLAY
+                    </button>
+                    <button id="sleep-action" className="pet-button pet-buttons-right">
+                        SLEEP
+                    </button>
+                </div>
+            </section>
+            <section  className="stats-grid">
+                <div className="stat-bar stat">
+                    <div className="stat-header">
+                        <div className="stat-label">
+                            <span className="stat-icon">🍽️</span>
+                            <span className="stat-name">Hunger</span>
                         </div>
-                        <div className="back-card absolute inset-0 flex items-center justify-center px-2 py-4 overflow-y-auto text-lg text-center rounded-xl border border-none shadow-xl backface-hidden rotate-y-180 bg-black">
-                            {
-                                currentCards.length > 0 && selectedIndex !== null ? currentCards[selectedIndex].questionAnswer : ""
-                            }
+                        <span className="stat-value">{petStat.hunger}%</span>
+                    </div>
+                    <div className="stat-progress">
+                        <div className="stat-fill low w-full"></div>
+                    </div>
+                </div>
+                 <div className="stat-bar stat">
+                     <div className="stat-header">
+                        <div className="stat-label">
+                            <span className="stat-icon">⚡</span>
+                            <span className="stat-name">Energy</span>
                         </div>
+                        <span className="stat-value">{petStat.energy}%</span>
                     </div>
-                </div>
-            </div>
-            <div className="w-full mx-auto my-4 px-6 py-4 rounded-xl border border-none bg-gray-800 shadow-lg">
-                <div className="flex flex-col items-start justify-center gap-4 mx-0 my-4">
-                    <h2 className="text-lg">Manage Cards</h2>
-                    <button type="button" className="w-full bg-purple-800" onClick={handleDelete}>Delete</button>
-                    <hr className="w-full border-gray-600" />
-                </div>
-                <div className="flex flex-col items-start justify-center gap-4 mx-0 my-4">
-                    <h2 className="text-lg">All Cards</h2>
-                    <div className="w-full flex flex-col gap-3" id="cards-list">
-                        {
-                            currentCards.map(
-                                (card, index) => (
-                                    <button
-                                        key={index}
-                                        type="button"
-                                        onClick={() => selectedCard(index)}
-                                        className={`w-full  ${selectedIndex === index ? "bg-yellow-500 text-black" : "bg-purple-800 text-white"}`}>
-                                        {card.questionText}
-                                    </button>)
-                            )
-                        }
+                    <div className="stat-progress">
+                        <div className="stat-fill low w-full"></div>
                     </div>
-                    <hr className="w-full border-gray-600" />
-                </div>
-                <form className="flex flex-col items-start justify-center gap-4 mx-0 my-4" onSubmit={handleCreateCard}>
-                    <h2 className="text-lg">Add a New Card</h2>
-                    <div className="w-full text-left">
-                        <label className="font-semibold" htmlFor="front-text">Front: </label>
-                        <textarea
-                            className="block w-full my-2 mx-1 py-4 px-5 text-white bg-gray-800 border border-1 border-gray-500 rounded-md resize-y outline-none transition-[border-color,box-shadow] duration-200 ease-in-out focus:ring-2 focus:ring-yellow-400/40"
-                            rows={6}
-                            cols={10}
-                            value={front}
-                            onChange={(e) => setFront(e.target.value)}
-                            id="front-text">
-                        </textarea>
-                        <label className="font-semibold" htmlFor="back-text">Back: </label>
-                        <textarea
-                            className="block w-full my-2 mx-1 py-4 px-5 text-white bg-gray-800 border border-1 border-gray-500 rounded-md resize-y outline-none transition-[border-color,box-shadow] duration-200 ease-in-out focus:ring-2 focus:ring-yellow-400/40"
-                            rows={6}
-                            cols={10}
-                            value={back}
-                            onChange={(e) => setBack(e.target.value)}
-                            id="back-text">
-                        </textarea>
+                 </div>
+                  <div className="stat-bar stat">
+                     <div className="stat-header">
+                        <div className="stat-label">
+                            <span className="stat-icon">🎈</span>
+                            <span className="stat-name">Happiness</span>
+                        </div>
+                        <span className="stat-value">{petStat.happiness}%</span>
                     </div>
-                    <div className="w-full text-red-600 text-xl text-center" id="error-message">{error}</div>
-
-                    <button type="submit" className="w-full bg-purple-800 my-8">Save new flash card</button>
-                </form>
-            </div>
+                    <div className="stat-progress">
+                        <div className="stat-fill low w-full"></div>
+                    </div>
+                  </div>
+            </section>
+            <section className="base-container info-panel">
+                <div id="hud">
+                    <p id="pet-species">Species: Cat</p>
+                    <p id="pet-fact">
+                        <b>Pet Fact: </b> The smallest wildcat today is the Black-footed cat
+                    </p>
+                </div>
+            </section>
         </div>
     )
 }
 
-export default FlashCardQuizApp;
+
+export const PetGame = () => {
+  const [isPetnamed, setIsPetnamed] = useState<boolean>(false);
+  const [petName, setPetName] = useState<string>("");
+
+  return (
+    <div className="container">
+      <header>
+        <h1>Digital Pet Game</h1>
+        <p>Take care of your virtual companion!</p>
+      </header>
+      {
+        !isPetnamed ? (
+          <SubmitPetname 
+          onSubmit={setIsPetnamed} 
+          name={petName}
+          onChangeName={setPetName}
+          />
+        ) : (
+          <PetStats petName={petName} />
+        )
+      }
+    </div>
+  )
+};
+
