@@ -18,6 +18,30 @@ interface Pet {
   happiness: number;
 }
 
+enum PetMood {
+  HAPPY = "HAPPY", EXCITED = "EXCITED", CONTENT = "CONTENT",
+  SAD = "SAD", TIRED = "TIRED", SICK = "SICK", HUNGRY = "HUNGRY",
+}
+
+const MOOD_EMOJI: Record<PetMood, string> = {
+  [PetMood.HAPPY]: "😊",
+  [PetMood.EXCITED]: "🤩",
+  [PetMood.CONTENT]: "😌",
+  [PetMood.SAD]: "😢",
+  [PetMood.TIRED]: "😴",
+  [PetMood.SICK]: "🤒",
+  [PetMood.HUNGRY]: "🍖",
+};
+
+const getMood = (pet: Pet) => {
+  if (pet.hunger > 70) return PetMood.HUNGRY;
+  if (pet.energy < 30) return PetMood.TIRED;
+  if (pet.happiness < 30) return PetMood.SAD;
+  if (pet.happiness > 80 && pet.energy > 70) return PetMood.EXCITED;
+  if (pet.happiness > 60) return PetMood.HAPPY;
+  return PetMood.CONTENT;
+}
+
 // helper functions
 const applyAction = (prev: Pet, action: Action): Pet => {
   switch (action) {
@@ -46,7 +70,7 @@ const applyAction = (prev: Pet, action: Action): Pet => {
 
 const getLevel = (value: number, invert = false) => {
   const score = invert ? 100 - value : value;
-  if (score < 40) return "low";    
+  if (score < 40) return "low";
   if (score <= 60) return "medium";
   return "high";
 };
@@ -83,6 +107,8 @@ export const PetStats = ({ petName }: { petName: string }) => {
     energy: 100
   });
 
+  const mood = getMood(petStat);
+
   const handleAction = (action: Action) => {
     setPetStat((prev) => applyAction(prev, action))
   }
@@ -92,7 +118,7 @@ export const PetStats = ({ petName }: { petName: string }) => {
     <div>
       <section className="base-container game-container">
         <div className="pet-screen">
-          <div className="pet-sprite"></div>
+          <div className="pet-sprite">{MOOD_EMOJI[mood]}</div>
           <div className="pet-name">{petName}</div>
         </div>
         <div className="pet-buttons">
